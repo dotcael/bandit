@@ -786,6 +786,22 @@ class FunctionalTests(testtools.TestCase):
         }
         self.check_example("nosec_unknown.py", expect)
 
+    def test_nosec_note_still_blanket(self):
+        """A free text note after nosec keeps the old blanket behaviour."""
+        expect = {
+            "SEVERITY": {"UNDEFINED": 0, "LOW": 1, "MEDIUM": 0, "HIGH": 0},
+            "CONFIDENCE": {"UNDEFINED": 0, "LOW": 0, "MEDIUM": 0, "HIGH": 1},
+        }
+        self.check_example("nosec_note.py", expect)
+
+    def test_nosec_specific_id_keeps_sibling_test(self):
+        """Skipping one id must not hide another finding on the same line."""
+        expect = {
+            "SEVERITY": {"UNDEFINED": 0, "LOW": 0, "MEDIUM": 1, "HIGH": 0},
+            "CONFIDENCE": {"UNDEFINED": 0, "LOW": 0, "MEDIUM": 0, "HIGH": 1},
+        }
+        self.check_example("nosec_sibling.py", expect)
+
     def test_baseline_filter(self):
         issue_text = (
             "A Flask app appears to be run with debug=True, which "
